@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Summit Rush</title>
+<meta name="description" content="Push your luck up eleven mountain trails. Claim three summits to win.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Summit Rush">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EEF1F6">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+[hidden]{display:none!important}
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --surface2:#F4F6FA; --ink:#16203A; --muted:#5A6678; --line:#CBD3DF;
+  --accent:var(--brand); --accent-ink:#FFFFFF; --good:#1D8A66; --bad:#C43A2C; --warn:#9A6A12; --focus:#1F6FEB;
+  --font-display:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Trebuchet MS","Segoe UI",sans-serif;
+  --font-body:-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F141E; --surface:#1A2230; --surface2:#222C3D; --ink:#ECF0F6; --muted:#A4AEBE; --line:#33405A;
+    --good:#45C294; --bad:#F27362; --warn:#E0B04F; --focus:#7AB4FF; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F141E; --surface:#1A2230; --surface2:#222C3D; --ink:#ECF0F6; --muted:#A4AEBE; --line:#33405A;
+  --good:#45C294; --bad:#F27362; --warn:#E0B04F; --focus:#7AB4FF; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.app{max-width:640px;margin:0 auto;padding:10px 14px 28px;display:flex;flex-direction:column;gap:12px}
+.bar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
+.bar h1{font-family:var(--font-display);font-size:22px;margin:0;flex:1}
+.icon-btn{border:2px solid var(--line);background:var(--surface);border-radius:12px;min-width:44px;min-height:44px;padding:0 12px;font-weight:700;cursor:pointer}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:14px}
+.big{font-family:var(--font-display);font-size:clamp(20px,5.6vw,28px);font-weight:800;line-height:1.2;margin:0}
+.muted{color:var(--muted)} p{margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 18px;border-radius:14px;border:2px solid var(--line);background:var(--surface);font-weight:800;font-size:18px;cursor:pointer;touch-action:manipulation}
+.btn.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row > .btn{flex:1}
+.seg{display:flex;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.seg button{flex:1;min-height:48px;border:0;background:none;font-weight:700;cursor:pointer;padding:6px 4px;font-size:15px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+label.field{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.prow{display:flex;gap:8px;align-items:center}
+.prow input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--surface);padding:0 12px;font-size:18px;color:var(--ink)}
+.dot{display:inline-block;vertical-align:middle;width:16px;height:16px;border-radius:50%;flex:none;background:var(--c);border:2px solid #0003}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;background:var(--surface2);border:1px solid var(--line);font-weight:700;font-size:14px}
+.scores{display:flex;gap:6px;flex-wrap:wrap}
+.scores .chip.cur{outline:3px solid var(--accent)}
+.pass{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.pass .who{font-family:var(--font-display);font-size:clamp(30px,9vw,46px);font-weight:900}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,94vw);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.sheet{padding:18px;display:flex;flex-direction:column;gap:10px}
+.sheet h2{margin:0;font-family:var(--font-display)}
+.sheet ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;line-height:1.35}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+table.res{width:100%;border-collapse:collapse} table.res th,table.res td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.hero{font-family:var(--font-display);font-size:clamp(34px,11vw,54px);font-weight:900;margin:10px 0 0;text-align:center}
+.tag{text-align:center;color:var(--muted);font-weight:700}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+/* iPad and other big screens: a wider column, and everything a bit larger */
+@media (min-width:700px){
+  .app{max-width:860px;padding:16px 24px 36px}
+  body:not(.canvas-game) .app{zoom:1.15}
+}
+@media (min-width:1100px){ body:not(.canvas-game) .app{zoom:1.3} }
+
+:root{--brand:#2E7D5B}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--brand:#4CC38A;--accent-ink:#06210F}}
+:root[data-theme="dark"]{--brand:#4CC38A;--accent-ink:#06210F}
+.mtn{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;align-items:end}
+.col{display:flex;flex-direction:column-reverse;gap:2px;align-items:stretch}
+.col .lab{text-align:center;font-weight:900;font-size:clamp(12px,3.4vw,16px);padding:3px 0;border-radius:6px;background:var(--surface2)}
+.col.claimed .lab{background:var(--c);color:#fff}
+.cell{height:clamp(14px,2.2vh,26px);border-radius:5px;background:var(--surface);border:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px;padding:1px}
+.cell.top{border-color:var(--accent);border-width:2px}
+.cell .p{width:clamp(9px,2.6vw,13px);height:clamp(9px,2.6vw,13px);border-radius:50%;background:var(--c);color:#fff;font-size:8px;font-weight:900;display:grid;place-items:center;line-height:1}
+.cell .run{width:clamp(11px,3vw,15px);height:clamp(11px,3vw,15px);border-radius:3px;background:#fff;border:2px solid var(--ink);transform:rotate(45deg)}
+.dice{display:flex;gap:8px;justify-content:center}
+.die{width:52px;height:52px;border-radius:12px;background:var(--surface);border:2px solid var(--line);display:grid;place-items:center;font-size:28px;font-weight:900;animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.6) rotate(-20deg)}}
+.opts{display:flex;flex-direction:column;gap:8px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted);align-items:center}
+.legend .run{display:inline-block;width:12px;height:12px;border-radius:3px;background:#fff;border:2px solid var(--ink);transform:rotate(45deg)}
+.turnline{font-weight:800;font-size:18px}
+@media (min-width:700px) and (min-aspect-ratio:1/1){.split{display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:start}.cell{height:clamp(14px,3.4vh,26px)}}
+
+</style>
+</head>
+<body class="">
+<main id="app" class="app" aria-label="Summit Rush"></main>
+<script>
+const M = (() => {
+// Summit Rush rules: eleven trails (2 to 12) of different lengths. Roll four dice, pair them up, and move your
+// three climbers. Stop to save your progress, or keep rolling and risk losing this turn's climb.
+const COLS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+const HEIGHT = { 2: 3, 3: 5, 4: 7, 5: 9, 6: 11, 7: 13, 8: 11, 9: 9, 10: 7, 11: 5, 12: 3 };
+const SEATS = ['near', 'left', 'far', 'right']; // clockwise
+const CLIMBERS = 3, TO_WIN = 3;
+const WEIGHT = { 2: 6, 3: 5, 4: 4, 5: 3, 6: 2, 7: 1, 8: 2, 9: 3, 10: 4, 11: 5, 12: 6 };
+
+function newGame(seats, rnd) {
+  rnd = rnd || Math.random;
+  const order = SEATS.filter(s => seats.some(p => p.seat === s)).map(s => seats.find(p => p.seat === s));
+  const players = order.map(p => ({ name: p.name, glyph: p.glyph, piece: p.piece, seat: p.seat, bot: !!p.bot, prog: {}, claimed: [] }));
+  return { v: 1, players, turn: Math.floor(rnd() * players.length), phase: 'roll', dice: null, opts: [], runners: {}, claimedBy: {}, risk: 0, last: null, winner: null, turns: 0 };
+}
+const pos = (g, t, c) => (t[c] !== undefined ? t[c] : g.players[g.turn].prog[c] || 0);
+function canStep(g, t, c) {
+  if (g.claimedBy[c] !== undefined) return false;
+  if (pos(g, t, c) >= HEIGHT[c]) return false;
+  if (t[c] === undefined && Object.keys(t).length >= CLIMBERS) return false;
+  return true;
+}
+const step = (g, t, c) => { t[c] = pos(g, t, c) + 1; };
+function options(g, dice) {
+  const d = dice || g.dice, out = [], seen = new Set();
+  const add = cols => { const k = cols.slice().sort((a, b) => a - b).join('+'); if (!seen.has(k)) { seen.add(k); out.push(cols.slice().sort((a, b) => a - b)); } };
+  for (const [i, j, k, l] of [[0, 1, 2, 3], [0, 2, 1, 3], [0, 3, 1, 2]]) {
+    const a = d[i] + d[j], b = d[k] + d[l], t = { ...g.runners };
+    if (canStep(g, t, a)) { step(g, t, a); if (canStep(g, t, b)) { add([a, b]); continue; } }
+    if (canStep(g, { ...g.runners }, a)) add([a]);
+    if (canStep(g, { ...g.runners }, b)) add([b]);
+  }
+  return out;
+}
+function roll(g, rnd) {
+  if (g.phase !== 'roll' && g.phase !== 'decide') return null;
+  rnd = rnd || Math.random;
+  g.dice = [0, 0, 0, 0].map(() => 1 + Math.floor(rnd() * 6));
+  g.opts = options(g);
+  if (!g.opts.length) { g.last = { t: 'bust', who: g.turn, lost: { ...g.runners }, dice: g.dice }; g.phase = 'bust'; return g.last; }
+  g.phase = 'choose';
+  return { t: 'roll', dice: g.dice, opts: g.opts };
+}
+// after a bust, the screen shows the dice for a moment, then this passes the turn
+function endBust(g) { if (g.phase !== 'bust') return false; g.runners = {}; g.risk = 0; next(g); return true; }
+function choose(g, n) {
+  if (g.phase !== 'choose' || !g.opts[n]) return null;
+  const o = g.opts[n];
+  for (const c of o) { const fresh = g.runners[c] === undefined; step(g, g.runners, c); g.risk += WEIGHT[c] * (fresh ? 2 : 1); }
+  g.phase = 'decide'; g.last = { t: 'move', who: g.turn, cols: o };
+  return g.last;
+}
+function stop(g) {
+  if (g.phase !== 'decide') return null;
+  const me = g.players[g.turn], ev = { t: 'stop', who: g.turn, cols: Object.keys(g.runners).map(Number), claimed: [] };
+  for (const [c, p] of Object.entries(g.runners)) {
+    me.prog[c] = p;
+    if (p >= HEIGHT[c]) { g.claimedBy[c] = g.turn; me.claimed.push(Number(c)); ev.claimed.push(Number(c)); g.players.forEach((q, i) => { if (i !== g.turn) delete q.prog[c]; }); }
+  }
+  g.runners = {}; g.risk = 0; g.last = ev;
+  if (me.claimed.length >= TO_WIN) { g.phase = 'over'; g.winner = g.turn; ev.win = true; return ev; }
+  next(g); return ev;
+}
+function next(g) { g.turn = (g.turn + 1) % g.players.length; g.phase = 'roll'; g.dice = null; g.opts = []; g.turns++; }
+const atTop = g => Object.entries(g.runners).filter(([c, p]) => p >= HEIGHT[c]).map(([c]) => Number(c));
+
+// computer players: pick the move that climbs farthest without spending climbers, and stop by a running risk count
+function botChoice(g) {
+  const me = g.players[g.turn];
+  let best = 0, bestV = -1e9;
+  g.opts.forEach((o, n) => {
+    const t = { ...g.runners }; let v = 0;
+    for (const c of o) { const fresh = t[c] === undefined; const before = pos(g, t, c); step(g, t, c); v += 1 / HEIGHT[c] * 10 + (t[c] >= HEIGHT[c] ? 6 : 0) - (fresh ? 2.5 : 0) + (before / HEIGHT[c]) * 2; }
+    v += o.length * 1.5;
+    if (v > bestV) { bestV = v; best = n; }
+  });
+  return best;
+}
+function botStops(g) {
+  const me = g.players[g.turn], tops = atTop(g);
+  if (me.claimed.length + tops.length >= TO_WIN) return true;
+  if (tops.length) return true;
+  if (Object.keys(g.runners).length < CLIMBERS) return g.risk >= 34;
+  const cols = Object.keys(g.runners).map(Number), odd = cols.every(c => c % 2), even = cols.every(c => !(c % 2));
+  return g.risk + (odd ? 2 : 0) - (even ? 4 : 0) >= 28;
+}
+
+return { COLS, HEIGHT, SEATS, CLIMBERS, newGame, options, roll, endBust, choose, stop, atTop, botChoice, botStops };
+})();
+// Shared phone shell: player setup, hand-the-phone screens, rules, menu, sound, and saving.
+const Shell = (() => {
+  const PCOLORS = [
+    { name: 'Blue', hex: '#3B7BE0' }, { name: 'Orange', hex: '#F07A2A' }, { name: 'Green', hex: '#2FA66A' },
+    { name: 'Purple', hex: '#8E5BE0' }, { name: 'Pink', hex: '#E0559A' }, { name: 'Teal', hex: '#1E9EA8' }
+  ];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = s => document.querySelector(s);
+  function load(key, def) { try { const v = JSON.parse(localStorage.getItem(key)); return v === null || v === undefined ? def : v; } catch (e) { return def; } }
+  function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* keep playing */ } }
+  const prefs = load('phone-games-prefs', { sound: true });
+  let ac = null;
+  function tone(f, d, type, v, delay) {
+    if (!prefs.sound) return;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + (delay || 0);
+      o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(v || 0.1, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.05); } catch (e) { /* no sound */ }
+  }
+  const sfx = {
+    tap: () => tone(700, 0.06, 'triangle', 0.06),
+    good: () => [659, 880].forEach((f, i) => tone(f, 0.14, 'triangle', 0.1, i * 0.08)),
+    bad: () => tone(200, 0.25, 'sine', 0.09),
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, 'triangle', 0.1, i * 0.1)),
+    roll: () => { for (let i = 0; i < 6; i++) tone(200 + Math.random() * 300, 0.04, 'square', 0.03, i * 0.05); }
+  };
+  const dot = c => `<span class="dot" style="--c:${c}" aria-hidden="true"></span>`;
+  const chip = (p, extra, cur) => `<span class="chip${cur ? ' cur' : ''}">${dot(p.color)}${esc(p.name)}${p.bot && !/robot/i.test(p.name) ? ' (robot)' : ''}${extra !== undefined ? ` · <b>${extra}</b>` : ''}</span>`;
+  function say(t) { const el = $('#live'); if (el) el.textContent = t; }
+
+  // top bar with the game name, rules and menu
+  function bar(G) { return `<div class="bar"><h1>${esc(G.name)}</h1><button class="icon-btn" data-sh="rules">Rules</button><button class="icon-btn" data-sh="menu">Menu</button></div>`; }
+  function wire(G, handlers) {
+    document.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => {
+      const a = b.dataset.sh;
+      if (a === 'rules') openSheet(G.rules + '<button class="btn go wide" data-close>Got it</button>');
+      if (a === 'menu') openSheet(`<h2>Menu</h2><button class="btn wide" data-m="sound">${prefs.sound ? 'Turn sound off' : 'Turn sound on'}</button><button class="btn wide" data-m="theme">Switch light or dark</button><button class="btn wide" data-m="new">New game (back to setup)</button><button class="btn go wide" data-close>Back to the game</button>`, m => {
+        if (m === 'sound') { prefs.sound = !prefs.sound; save('phone-games-prefs', prefs); }
+        if (m === 'theme') { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; prefs.theme = r.dataset.theme; save('phone-games-prefs', prefs); }
+        if (m === 'new' && handlers && handlers.newGame) handlers.newGame();
+      });
+    });
+  }
+  function openSheet(html, onPick) {
+    let d = $('#sheet');
+    if (!d) { d = document.createElement('dialog'); d.id = 'sheet'; document.body.appendChild(d); }
+    d.innerHTML = `<div class="sheet">${html}</div>`;
+    d.querySelectorAll('[data-close]').forEach(b => b.onclick = () => d.close());
+    d.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { d.close(); onPick && onPick(b.dataset.m); });
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+
+  // setup: players (with optional robots) plus game options
+  function setup(G, onStart) {
+    const st = load(G.key + '-setup', null) || { players: G.defaultPlayers || [{ name: 'Player 1', bot: false }, { name: 'Player 2', bot: false }], opts: {} };
+    for (const o of G.options || []) if (st.opts[o.id] === undefined) st.opts[o.id] = o.def;
+    const app = $('#app');
+    function draw() {
+      const n = st.players.length;
+      const rows = st.players.map((p, i) => `<div class="prow">${dot(PCOLORS[i].hex)}<input aria-label="Player ${i + 1} name" maxlength="14" value="${esc(p.name)}" data-i="${i}">${G.bots ? `<button class="icon-btn" data-bot="${i}" aria-pressed="${p.bot}">${p.bot ? 'Robot' : 'Person'}</button>` : ''}${n > G.minP ? `<button class="icon-btn" data-del="${i}" aria-label="Remove ${esc(p.name)}">✕</button>` : ''}</div>`).join('');
+      const opts = (G.options || []).map(o => `<label class="field">${esc(o.label)}<div class="seg" role="group" aria-label="${esc(o.label)}">${o.choices.map(c => `<button data-opt="${o.id}" data-v="${c.v}" aria-pressed="${st.opts[o.id] === c.v}">${esc(c.label)}</button>`).join('')}</div></label>${o.note ? `<p class="muted">${esc(o.note(st.opts[o.id], n))}</p>` : ''}`).join('');
+      const humans = st.players.filter(p => !p.bot).length, ok = n >= G.minP && humans >= 1;
+      app.innerHTML = `${bar(G)}<p class="hero">${esc(G.name)}</p><p class="tag">${esc(G.tagline)}</p>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px"><b>Players (${G.minP} to ${G.maxP})</b>${rows}
+        ${n < G.maxP ? `<div class="row"><button class="btn" data-add="0">Add a person</button>${G.bots ? '<button class="btn" data-add="1">Add a robot</button>' : ''}</div>` : ''}</div>
+        ${opts ? `<div class="card" style="display:flex;flex-direction:column;gap:12px">${opts}</div>` : ''}
+        <button class="btn go wide" data-start ${ok ? '' : 'disabled'}>${ok ? `Start with ${n} player${n === 1 ? '' : 's'}` : 'Add a person to play'}</button><div id="live" class="sr" aria-live="polite"></div>`;
+      wire(G);
+      app.querySelectorAll('input[data-i]').forEach(inp => inp.oninput = () => { st.players[inp.dataset.i].name = inp.value; save(G.key + '-setup', st); });
+      app.querySelectorAll('[data-bot]').forEach(b => b.onclick = () => { const p = st.players[b.dataset.bot]; p.bot = !p.bot; if (p.bot && /^Player \d$/.test(p.name)) p.name = 'Robot ' + (Number(b.dataset.bot) + 1); draw(); });
+      app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { st.players.splice(Number(b.dataset.del), 1); draw(); });
+      app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { const bot = b.dataset.add === '1', k = st.players.length + 1; st.players.push({ name: bot ? `Robot ${k}` : `Player ${k}`, bot }); draw(); });
+      app.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { const o = G.options.find(x => x.id === b.dataset.opt); st.opts[o.id] = typeof o.def === 'number' ? Number(b.dataset.v) : b.dataset.v; draw(); });
+      const sb = app.querySelector('[data-start]');
+      if (sb) sb.onclick = () => {
+        st.players.forEach((p, i) => { p.name = (p.name || '').trim() || (p.bot ? `Robot ${i + 1}` : `Player ${i + 1}`); });
+        save(G.key + '-setup', st);
+        onStart(st.players.map((p, i) => ({ name: p.name, bot: !!p.bot, color: PCOLORS[i].hex, colorName: PCOLORS[i].name })), { ...st.opts });
+      };
+      save(G.key + '-setup', st);
+    }
+    draw();
+  }
+  // a full screen asking the group to hand the phone to someone, so private choices stay private
+  function pass(G, name, line, onGo, handlers) {
+    const app = $('#app');
+    app.innerHTML = `${bar(G)}<div class="pass"><p class="muted">Hand the phone to</p><p class="who">${esc(name)}</p>${line ? `<p class="muted">${esc(line)}</p>` : ''}<button class="btn go wide" data-go>I'm ${esc(name)}. Show me</button></div><div id="live" class="sr" aria-live="polite"></div>`;
+    wire(G, handlers); say(`Hand the phone to ${name}.`);
+    app.querySelector('[data-go]').onclick = () => { sfx.tap(); onGo(); };
+  }
+  function shuffle(a, rnd) { rnd = rnd || Math.random; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  if (prefs.theme) document.documentElement.dataset.theme = prefs.theme;
+  if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  return { PCOLORS, esc, $, load, save, sfx, tone, dot, chip, say, bar, wire, openSheet, setup, pass, shuffle, prefs };
+})();
+
+// Summit Rush for phones. Same rules (M) as the Board version, with robots.
+const G = {
+  name: 'Summit Rush', key: 'summit-phone', tagline: 'Push your luck up eleven trails. Claim three summits to win.',
+  minP: 1, maxP: 4, bots: true, defaultPlayers: [{ name: 'Player 1', bot: false }, { name: 'Robot 2', bot: true }],
+  options: [{ id: 'speed', label: 'Robot speed', def: 'normal', choices: [{ v: 'slow', label: 'Slow' }, { v: 'normal', label: 'Normal' }, { v: 'fast', label: 'Fast' }] }],
+  rules: `<h2>How to play Summit Rush</h2><ul>
+    <li>Eleven trails, numbered 2 to 12. The middle trails are longer because those totals come up more often.</li>
+    <li>On your turn, roll four dice and split them into two pairs. Move a climber up the trail for each pair's total.</li>
+    <li>You have three climbers (the white diamonds). Once all three are on trails, you can only climb those trails.</li>
+    <li>After each move, stop to save your climbers' progress, or roll again. If a roll can't move any climber, you lose everything from this turn.</li>
+    <li>Reach the top of a trail and stop to claim it. Nobody else can use a claimed trail. Claim three trails to win.</li></ul>`
+};
+const { esc, $, sfx, chip, say } = Shell;
+const SEAT_ORDER = ['near', 'left', 'far', 'right'];
+let S = Shell.load(G.key + '-game', null), botT = null;
+function persist() { Shell.save(G.key + '-game', S); }
+function start(players, opts) {
+  const seats = players.map((p, i) => ({ name: p.name, bot: p.bot, seat: SEAT_ORDER[i] }));
+  const g = M.newGame(seats);
+  g.players.forEach((p, i) => { p.color = players[i].color; p.init = players[i].name.trim()[0].toUpperCase(); });
+  S = { g, players, opts, msg: '' }; persist(); draw();
+}
+const delay = () => ({ slow: 1600, normal: 1000, fast: 450 })[S.opts.speed] * (location.hash.includes('fast') ? 0.1 : 1);
+function mountain(g) {
+  return `<div class="mtn" role="img" aria-label="Trail chart">${M.COLS.map(c => {
+    const owner = g.claimedBy[c], cells = [];
+    for (let h = 1; h <= M.HEIGHT[c]; h++) {
+      const here = g.players.map((p, i) => ({ p, i })).filter(o => (o.p.prog[c] || 0) === h).map(o => `<span class="p" style="--c:${o.p.color}">${esc(o.p.init)}</span>`).join('');
+      const run = g.runners[c] === h ? '<span class="run"></span>' : '';
+      cells.push(`<div class="cell${h === M.HEIGHT[c] ? ' top' : ''}">${here}${run}</div>`);
+    }
+    return `<div class="col${owner !== undefined ? ' claimed' : ''}" style="--c:${owner !== undefined ? g.players[owner].color : 'transparent'}"><div class="lab">${c}</div>${cells.join('')}</div>`; }).join('')}</div>`;
+}
+const pairText = o => o.length === 2 ? (o[0] === o[1] ? `Climb ${o[0]} twice` : `Climb ${o[0]} and ${o[1]}`) : `Climb ${o[0]} only`;
+function draw() {
+  clearTimeout(botT);
+  const app = $('#app');
+  if (!S) return Shell.setup(G, start);
+  const g = S.g, me = g.players[g.turn], handlers = { newGame: () => { clearTimeout(botT); S = null; persist(); draw(); } };
+  let ctl = '';
+  if (g.phase === 'over') {
+    ctl = `<p class="hero">${esc(g.players[g.winner].name)} wins!</p><div class="row"><button class="btn go" data-again>Play again</button><button class="btn" data-newp>New players</button></div>`;
+  } else {
+    const dice = g.dice ? `<div class="dice">${g.dice.map(d => `<div class="die">${d}</div>`).join('')}</div>` : '';
+    let act = '';
+    if (me.bot) act = `<p class="muted">${esc(me.name)} is thinking…</p>`;
+    else if (g.phase === 'roll') act = `<button class="btn go wide" data-roll>Roll the dice</button>`;
+    else if (g.phase === 'choose') act = `<div class="opts">${g.opts.map((o, n) => `<button class="btn wide" data-opt="${n}">${pairText(o)}</button>`).join('')}</div>`;
+    else if (g.phase === 'decide') act = `<div class="row"><button class="btn" data-stop>Stop and save</button><button class="btn go" data-roll>Roll again</button></div>`;
+    else if (g.phase === 'bust') act = `<p class="turnline" style="color:var(--bad)">No moves! ${esc(me.name)} slides back down.</p><button class="btn wide" data-endbust>OK</button>`;
+    ctl = `<div class="card" style="display:flex;flex-direction:column;gap:10px"><p class="turnline">${Shell.dot(me.color)} ${esc(me.name)}'s turn${me.bot && !/robot/i.test(me.name) ? ' (robot)' : ''}</p>${S.msg ? `<p class="muted">${esc(S.msg)}</p>` : ''}${dice}${act}</div>`;
+  }
+  app.innerHTML = `${Shell.bar(G)}<div class="scores">${g.players.map((p, i) => chip(p, `${p.claimed.length} of 3`, i === g.turn)).join('')}</div>
+    <div class="split"><div class="card">${mountain(g)}<div class="legend" style="margin-top:8px"><span><span class="run"></span> this turn's climbers</span><span>Letters mark each player's saved spot.</span></div></div>${ctl}</div><div id="live" class="sr" aria-live="polite"></div>`;
+  Shell.wire(G, handlers);
+  const on = (sel, fn) => app.querySelectorAll(sel).forEach(b => b.onclick = () => fn(b));
+  on('[data-roll]', () => doRoll());
+  on('[data-opt]', b => { M.choose(g, Number(b.dataset.opt)); sfx.tap(); S.msg = ''; persist(); draw(); });
+  on('[data-stop]', () => doStop());
+  on('[data-endbust]', () => { M.endBust(g); S.msg = ''; persist(); draw(); });
+  on('[data-again]', () => start(S.players, S.opts));
+  on('[data-newp]', handlers.newGame);
+  if (g.phase !== 'over' && me.bot) botT = setTimeout(botStep, delay());
+}
+function doRoll() { const g = S.g, r = M.roll(g); sfx.roll(); if (r && r.t === 'bust') { sfx.bad(); say(`${g.players[g.turn].name} busted.`); } else say(`Rolled ${g.dice.join(', ')}.`); persist(); draw(); }
+function doStop() { const g = S.g, me = g.players[g.turn], ev = M.stop(g); S.msg = ev.claimed.length ? `${me.name} claimed trail ${ev.claimed.join(' and ')}!` : `${me.name} stopped and saved.`; (ev.win ? sfx.win : sfx.good)(); say(S.msg); persist(); draw(); }
+function botStep() {
+  const g = S.g; if (!g || g.phase === 'over' || !g.players[g.turn].bot) return;
+  if (g.phase === 'roll') doRoll();
+  else if (g.phase === 'choose') { M.choose(g, M.botChoice(g)); sfx.tap(); persist(); draw(); }
+  else if (g.phase === 'decide') { if (M.botStops(g)) doStop(); else doRoll(); }
+  else if (g.phase === 'bust') { M.endBust(g); S.msg = ''; persist(); draw(); }
+}
+window.Summit = { get S() { return S; } };
+draw();
+
+</script>
+</body>
+</html>
